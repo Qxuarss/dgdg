@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İyi ki Doğdun 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #ff6b9d;
+      --gold: #ffd166;
+      --purple: #c77dff;
+      --cream: #fff8f0;
+      --dark: #2d1b4e;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Lato', sans-serif;
+      position: relative;
+    }
+
+    /* Starry background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 48px 56px 56px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 32px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0 80px rgba(199,125,255,0.15), 0 0 200px rgba(255,107,157,0.1);
+      text-align: center;
+      max-width: 480px;
+      width: 90%;
+      animation: cardIn 1s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .heart-row {
+      font-size: 1.4rem;
+      letter-spacing: 8px;
+      animation: heartPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes heartPulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.15); }
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      background: linear-gradient(135deg, var(--pink), var(--gold), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      animation: shimmer 3s linear infinite;
+      background-size: 200%;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .cake-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cake-glow {
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,209,102,0.25) 0%, transparent 70%);
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%,100% { transform: scale(1); opacity: 0.7; }
+      50%      { transform: scale(1.15); opacity: 1; }
+    }
+    .cake-img {
+      width: 200px;
+      height: 200px;
+      object-fit: contain;
+      border-radius: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .message {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.7;
+      font-weight: 300;
+      max-width: 340px;
+    }
+    .message strong {
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .btn {
+      margin-top: 8px;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      box-shadow: 0 4px 24px rgba(199,125,255,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 32px rgba(199,125,255,0.5); }
+    .btn:active { transform: scale(0.97); }
+
+    /* ---- CONFETTI ---- */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ---- FLOATING HEARTS (triggered with confetti) ---- */
+    .float-heart {
+      position: fixed;
+      font-size: 1.6rem;
+      pointer-events: none;
+      z-index: 9;
+      animation: floatUp 3.5s ease-in forwards;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      80%  { opacity: 0.7; }
+      100% { opacity: 0; transform: translateY(-80vh) scale(0.5) rotate(20deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Card -->
+<div class="card">
+  <div class="heart-row">💖 💜 💛</div>
+
+  <h1>İyi ki Doğdun<br>DUYGUS! 🎂</h1>
+
+  <div class="cake-wrap">
+    <div class="cake-glow"></div>
+    <img
+      class="cake-img"
+      src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmJjdGtsNnVxZWN4aXRkeTJ6d20wbmo1c3Z1eHQxdzdub3dtZmxlNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/v5uR1T5ehml4DqhNZT/giphy.gif"
+      alt="Doğum günü pastası"
+    />
+  </div>
+
+  <p class="message">
+    Bugün çok <strong>özel</strong> biri var dünyada, o kişiiii —<br>
+    <strong>DUYGUS!</strong> 🌟 Seni seviyorum! 💕
+  </p>
+
+  <button class="btn" onclick="launchSurprise()">🎉 Sürprizi Gör!</button>
+</div>
+
+<script>
+  /* ── Stars ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --d:${(Math.random()*3+1.5).toFixed(2)}s;
+      animation-delay:${(Math.random()*4).toFixed(2)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* ── Auto-confetti after 5 seconds ── */
+  setTimeout(() => launchSurprise(true), 5000);
+
+  /* ── Confetti engine ── */
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let pieces = [], animId = null, running = false;
+
+  const COLORS = ['#ff6b9d','#ffd166','#c77dff','#06d6a0','#ff9a3c','#4cc9f0','#ffffff'];
+  function resize() {
+    canvas.width  = innerWidth;
+    canvas.height = innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function spawnPieces(count = 220) {
+    for (let i = 0; i < count; i++) {
+      pieces.push({
+        x:  Math.random() * canvas.width,
+        y:  -Math.random() * canvas.height * 0.5,
+        vx: (Math.random() - 0.5) * 5,
+        vy: Math.random() * 4 + 2,
+        rot: Math.random() * 360,
+        rv:  (Math.random() - 0.5) * 8,
+        w:   Math.random() * 10 + 6,
+        h:   Math.random() * 5  + 4,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        shape: Math.random() > 0.5 ? 'rect' : 'circle',
+        alpha: 1,
+        life:  Math.random() * 200 + 180,
+        age:   0
+      });
+    }
+  }
+
+  function drawPieces() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces = pieces.filter(p => p.age < p.life);
+    for (const p of pieces) {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.rot += p.rv;
+      p.vy += 0.06; // gravity
+      p.age++;
+      p.alpha = p.age > p.life * 0.7 ? 1 - (p.age - p.life * 0.7) / (p.life * 0.3) : 1;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'rect') {
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w/2, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (pieces.length > 0 || running) animId = requestAnimationFrame(drawPieces);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); running = false; }
+  }
+
+  function spawnHearts() {
+    const emojis = ['💖','💜','💛','💕','✨','🌟','💫','🎉'];
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'float-heart';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = Math.random() * 90 + 5 + 'vw';
+        h.style.bottom = '-40px';
+        h.style.animationDuration = (Math.random() * 2 + 2.5).toFixed(2) + 's';
+        document.body.appendChild(h);
+        h.addEventListener('animationend', () => h.remove());
+      }, i * 180);
+    }
+  }
+
+  function launchSurprise(auto = false) {
+    resize();
+    running = true;
+    cancelAnimationFrame(animId);
+    spawnPieces(auto ? 240 : 280);
+    spawnHearts();
+    drawPieces();
+  }
+</script>
+</body>
+</html>
